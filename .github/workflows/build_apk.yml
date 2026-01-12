@@ -1,0 +1,41 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      ANDROIDSDK_ROOT: ${{ runner.temp }}/android-sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --user buildozer
+          sudo apt-get update
+          sudo apt-get install -y zip unzip openjdk-11-jdk python3-pip python3-setuptools
+
+      - name: Add local pip bin to PATH
+        run: echo "${HOME}/.local/bin" >> $GITHUB_PATH
+
+      - name: Initialize Buildozer (first run may install SDK/NDK)
+        run: |
+          cd ${{ github.workspace }}
+          buildozer -v android debug
+        # Note: the first run may take a long time to download Android SDK/NDK and build tools
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rps-apk
+          path: bin/*.apk

@@ -1,0 +1,3 @@
+Add an app icon named icon.png (recommended 512x512 PNG).
+Place it in the project root so Buildozer can include it (buildozer.spec references icon.png).
+If you don't provide one, Buildozer will still build but may warn.
